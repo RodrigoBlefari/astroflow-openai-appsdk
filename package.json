@@ -4,12 +4,29 @@
   "workspaces": [
     "server"
   ],
-  "version": "0.1.0",
+ "version": "1.0.0",
+  "description": "App de signos para ChatGPT usando Apps SDK da OpenAI",
   "license": "MIT",
   "scripts": {
     "postinstall": "cd server && npm i",
     "dev": "cd server && npm run dev",
     "build": "cd server && npm run build",
-    "start": "cd server && npm start"
+    "start": "cd server && npm start",
+    "lint": "cd server && npm run lint",
+    "test": "cd server && npm run test"
+  },
+  "keywords": [
+    "openai",
+    "apps-sdk",
+    "mcp",
+    "astrology",
+    "horoscope",
+    "chatgpt",
+    "signs"
+  ],
+  "author": "AstroFlow Team",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RodrigoBlefari/astroflow-openai-appsdk.git"
   }
 }

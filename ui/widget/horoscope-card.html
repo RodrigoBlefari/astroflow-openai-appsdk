@@ -5,32 +5,306 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AstroFlow — Horóscopo</title>
   <style>
-    :root { --bg:#0b0b14; --fg:#eaeaf2; --muted:#9aa0aa; --card:#111124; --chip:#1a1a33; }
-    html,body{background:transparent;color:var(--fg);font:14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;margin:0}
-    .card{background:var(--card);border:1px solid #26264a;border-radius:16px;padding:16px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
-    .title{font-weight:700;font-size:18px;margin:0 0 2px}
-    .date{color:var(--muted);margin:0 0 12px}
-    .tabs{display:flex;gap:8px;margin-bottom:12px}
-    .tab{background:var(--chip);border:1px solid #2a2a55;color:#cfd2ff;padding:6px 10px;border-radius:999px;cursor:pointer}
-    .tab[aria-selected="true"]{outline:2px solid #7c7cff}
-    .extras{color:#c7ffe1;margin-top:8px;font-size:12px}
-    .footer{display:flex;justify-content:flex-end;margin-top:12px}
-    button.primary{background:#7b6cff;border:0;color:#0b0b14;font-weight:700;border-radius:10px;padding:8px 10px;cursor:pointer}
+    :root {
+      --bg: #0b0b14;
+      --fg: #eaeaf2;
+      --muted: #9aa0aa;
+      --card: #111124;
+      --chip: #1a33;
+      --aries: #FF6B6B;
+      --taurus: #4ECDC4;
+      --gemini: #FFE66D;
+      --cancer: #A8E6CF;
+      --leo: #FF9AA2;
+      --virgo: #B5EAD7;
+      --libra: #C7CEEA;
+      --scorpio: #FFB7B2;
+      --sagittarius: #E2F0CB;
+      --capricorn: #D4A5A5;
+      --aquarius: #C5E4FD;
+      --pisces: #D291BC;
+    }
+    
+    html, body {
+      background: transparent;
+      color: var(--fg);
+      font: 14px/1.4 system-ui,Segoe UI,Roboto,sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    
+    .card {
+      background: var(--card);
+      border: 1px solid #26264a;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 30px rgba(0,0,0,.25);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(123,108,255,0.1) 0%, rgba(11,11,36,0) 70%);
+      z-index: 0;
+      animation: rotate 10s linear infinite;
+    }
+    
+    .content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    
+    .sign-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      border-radius: 50%;
+      background: rgba(123,108,255,0.2);
+    }
+    
+    .title {
+      font-weight: 700;
+      font-size: 18px;
+      margin: 0;
+    }
+    
+    .date {
+      color: var(--muted);
+      margin: 0 0 12px;
+      font-size: 13px;
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    
+    .tab {
+      background: var(--chip);
+      border: 1px solid #2a2a55;
+      color: #cfd2ff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.3s ease;
+    }
+    
+    .tab[aria-selected="true"] {
+      outline: 2px solid #7c7cff;
+      background: rgba(124,124,255,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .tab[aria-selected="true"]::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,0.2), transparent);
+      animation: shimmer 2s infinite;
+    }
+    
+    .section-content {
+      margin: 12px 0;
+      min-height: 80px;
+      position: relative;
+    }
+    
+    .section-content p {
+      margin: 0 0 10px 0;
+      line-height: 1.5;
+    }
+    
+    .extras {
+      color: #c7ffe1;
+      margin-top: 12px;
+      font-size: 12px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(255,255,0.1);
+    }
+    
+    .lucky-color {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    
+    .action-item {
+      background: rgba(124,124,255,0.1);
+      border: 1px solid rgba(124,124,255,0.3);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    
+    button.primary {
+      background: #7b6cff;
+      border: 0;
+      color: #0b0b14;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    button.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(123,108,255,0.4);
+    }
+    
+    button.primary::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.6s ease;
+    }
+    
+    button.primary:hover::after {
+      transform: translateX(100%);
+    }
+    
+    .mood-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    
+    .mood-emoji {
+      font-size: 18px;
+    }
+    
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+    
+    .skeleton {
+      background: linear-gradient(90deg, #2a2a55 25%, #3a3a6a 50%, #2a2a55 75%);
+      background-size: 200% 100%;
+      animation: skeleton-loading 1.5s infinite;
+      border-radius: 8px;
+    }
+    
+    @keyframes skeleton-loading {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    .sign-specific {
+      transition: all 0.5s ease;
+    }
+    
+    .constellation-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background-size: contain;
+      background-repeat: no-repeat;
+      opacity: 0.1;
+      z-index: 0;
+    }
   </style>
 </head>
 <body>
   <section class="card" role="group" aria-labelledby="t">
-    <h2 id="t" class="title">—</h2>
-    <p class="date" id="d">—</p>
-    <div class="tabs" role="tablist" aria-label="Seções">
-      <button class="tab" role="tab" aria-selected="true" data-tab="love">Amor</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="career">Trabalho</button>
-      <button class="tab" role="tab" aria-selected="false" data-tab="health">Saúde</button>
-    </div>
-    <article id="section" aria-live="polite">—</article>
-    <p class="extras" id="extras">—</p>
-    <div class="footer">
-      <button id="compat" class="primary" type="button">Ver compatibilidade</button>
+    <div class="constellation-bg" id="constellation-bg"></div>
+    <div class="content">
+      <div class="header">
+        <div class="sign-icon" id="sign-icon">⭐</div>
+        <h2 id="t" class="title">—</h2>
+      </div>
+      <p class="date" id="d">—</p>
+      
+      <div class="tabs" role="tablist" aria-label="Seções">
+        <button class="tab" role="tab" aria-selected="true" data-tab="love">Amor</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="career">Trabalho</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="health">Saúde</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="mood">Humor</button>
+      </div>
+      
+      <div class="section-content" id="section">
+        <div class="skeleton" style="height: 20px; width: 80%; margin-bottom: 10px;"></div>
+        <div class="skeleton" style="height: 20px; width: 90%; margin-bottom: 10px;"></div>
+        <div class="skeleton" style="height: 20px; width: 70%;"></div>
+      </div>
+      
+      <div class="mood-indicator">
+        <span class="mood-emoji" id="mood-emoji">⏳</span>
+        <span id="mood-text">Carregando humor do dia...</span>
+      </div>
+      
+      <p class="extras" id="extras">—</p>
+      
+      <div class="footer">
+        <div class="actions" id="actions-container">
+          <!-- Ações do dia serão inseridas aqui -->
+        </div>
+        <button id="compat" class="primary" type="button">Compatibilidade</button>
+      </div>
     </div>
   </section>
 
@@ -38,44 +312,176 @@
     const OAI = window.openai || {};
     let data = (OAI.widgetState && OAI.widgetState.horoscope) || (OAI.toolOutput && OAI.toolOutput.structuredContent) || null;
 
+    // Mapeamento de signos para emojis e cores
+    const signData = {
+      "Áries": { emoji: "♈", color: "var(--aries)", element: "Fogo" },
+      "Touro": { emoji: "♉", color: "var(--taurus)", element: "Terra" },
+      "Gêmeos": { emoji: "♊", color: "var(--gemini)", element: "Ar" },
+      "Câncer": { emoji: "♋", color: "var(--cancer)", element: "Água" },
+      "Leão": { emoji: "♌", color: "var(--leo)", element: "Fogo" },
+      "Virgem": { emoji: "♍", color: "var(--virgo)", element: "Terra" },
+      "Libra": { emoji: "♎", color: "var(--libra)", element: "Ar" },
+      "Escorpião": { emoji: "♏", color: "var(--scorpio)", element: "Água" },
+      "Sagitário": { emoji: "♐", color: "var(--sagittarius)", element: "Fogo" },
+      "Capricórnio": { emoji: "♑", color: "var(--capricorn)", element: "Terra" },
+      "Aquário": { emoji: "♒", color: "var(--aquarius)", element: "Ar" },
+      "Peixes": { emoji: "♓", color: "var(--pisces)", element: "Água" }
+    };
+
     function $(sel){ return document.querySelector(sel); }
+
+    function getSignColor(sign) {
+      return signData[sign]?.color || "#7b6cff";
+    }
+
+    function getSignEmoji(sign) {
+      return signData[sign]?.emoji || "⭐";
+    }
+
+    function updateConstellationBg(sign) {
+      // Em uma implementação real, poderíamos carregar imagens de constelações específicas
+      // Por enquanto, vamos alterar o gradiente de fundo com base no signo
+      const card = $(".card");
+      const color = getSignColor(sign);
+      card.style.setProperty('--card', `color-mix(in srgb, ${color} 10%, #111124)`);
+    }
 
     function render() {
       if (!data) return;
+      
+      // Atualizar título e data
       $("#t").textContent = `${data.sign} — Hoje`;
+      $("#sign-icon").textContent = getSignEmoji(data.sign);
+      $("#sign-icon").style.backgroundColor = `${getSignColor(data.sign)}22`;
+      
       try {
         $("#d").textContent = new Date(data.date).toLocaleDateString(OAI.locale || "pt-BR");
-      } catch { $("#d").textContent = data.date; }
-      $("#section").textContent = data.sections.love;
-      $("#extras").textContent = `Cor: ${data.lucky.color} • Nº: ${data.lucky.numbers.join(", ")}`;
+      } catch { 
+        $("#d").textContent = data.date; 
+      }
+      
+      // Atualizar conteúdo da seção ativa (amor por padrão)
+      $("#section").innerHTML = `<p>${data.sections.love}</p>`;
+      
+      // Atualizar humor
+      if (data.sections.mood) {
+        $("#mood-text").textContent = data.sections.mood;
+        
+        // Mapear humor para emojis
+        const mood = data.sections.mood.toLowerCase();
+        if (mood.includes("feliz") || mood.includes("ótimo") || mood.includes("bem")) {
+          $("#mood-emoji").textContent = "😊";
+        } else if (mood.includes("triste") || mood.includes("mal")) {
+          $("#mood-emoji").textContent = "😔";
+        } else if (mood.includes("ansioso") || mood.includes("nervoso")) {
+          $("#mood-emoji").textContent = "😰";
+        } else if (mood.includes("apaixonado") || mood.includes("amor")) {
+          $("#mood-emoji").textContent = "😍";
+        } else if (mood.includes("calmo") || mood.includes("paz")) {
+          $("#mood-emoji").textContent = "😌";
+        } else {
+          $("#mood-emoji").textContent = "🙂";
+        }
+      }
+      
+      // Atualizar informações de sorte
+      if (data.lucky) {
+        const colorDiv = document.createElement("span");
+        colorDiv.innerHTML = `Cor: <span class="lucky-color" style="background-color: ${data.lucky.color};"></span>${data.lucky.color} • Nº: ${data.lucky.numbers.join(", ")}`;
+        $("#extras").innerHTML = colorDiv.outerHTML;
+      }
+      
+      // Atualizar ações do dia
+      const actionsContainer = $("#actions-container");
+      actionsContainer.innerHTML = "";
+      if (data.actions && data.actions.length > 0) {
+        data.actions.forEach(action => {
+          const actionItem = document.createElement("div");
+          actionItem.className = "action-item";
+          actionItem.textContent = action;
+          actionsContainer.appendChild(actionItem);
+        });
+      }
+      
+      // Atualizar fundo da constelação
+      updateConstellationBg(data.sign);
+      
+      // Remover skeletons após carregar
+      setTimeout(() => {
+        const skeletons = document.querySelectorAll(".skeleton");
+        skeletons.forEach(skel => skel.style.display = "none");
+      }, 500);
+      
       if (OAI.setWidgetState) OAI.setWidgetState({ horoscope: data });
     }
 
+    // Troca de abas
     document.querySelectorAll("[data-tab]").forEach(btn => {
       btn.addEventListener("click", (e) => {
         document.querySelectorAll("[role='tab']").forEach(b => b.setAttribute("aria-selected", "false"));
         btn.setAttribute("aria-selected", "true");
         const key = btn.getAttribute("data-tab");
-        $("#section").textContent = data.sections[key];
+        
+        // Atualizar conteúdo com base na aba selecionada
+        if (data && data.sections && data.sections[key]) {
+          $("#section").innerHTML = `<p>${data.sections[key]}</p>`;
+          
+          // Atualizar humor quando mudar para a aba de humor
+          if (key === "mood" && data.sections.mood) {
+            $("#mood-text").textContent = data.sections.mood;
+          }
+        }
       });
     });
 
+    // Botão de compatibilidade
     $("#compat").addEventListener("click", async () => {
       const other = (typeof prompt === "function") ? prompt("Comparar com qual signo?") : null;
       if (!other) return;
-      if (!OAI.callTool) { alert("Host não suporta callTool aqui."); return; }
-      const r = await OAI.callTool("get_compatibility", { signA: data.sign, signB: other });
-      if (r && r.structuredContent) {
-        OAI.sendFollowupTurn && OAI.sendFollowupTurn({ prompt: `Compatibilidade ${data.sign} × ${other}: ${r.structuredContent.score}%` });
+      if (!OAI.callTool) { 
+        alert("Host não suporta callTool aqui."); 
+        return; 
+      }
+      
+      // Mostrar estado de carregamento
+      const originalText = $("#compat").textContent;
+      $("#compat").textContent = "Analisando...";
+      $("#compat").disabled = true;
+      
+      try {
+        const r = await OAI.callTool("get_compatibility", { signA: data.sign, signB: other });
+        if (r && r.structuredContent) {
+          OAI.sendFollowupTurn && OAI.sendFollowupTurn({ 
+            prompt: `Compatibilidade ${data.sign} × ${other}: ${r.structuredContent.score}%` 
+          });
+        }
+      } catch (error) {
+        console.error("Erro ao chamar ferramenta de compatibilidade:", error);
+        alert("Erro ao calcular compatibilidade. Tente novamente.");
+      } finally {
+        $("#compat").textContent = originalText;
+        $("#compat").disabled = false;
       }
     });
 
+    // Reagir a updates do host
     window.addEventListener("openai:set_globals", () => {
       data = (window.openai.toolOutput && window.openai.toolOutput.structuredContent) || data;
       render();
     });
 
+    // Função para animação de confetes (usada ao carregar)
+    function createConfetti() {
+      // Em uma implementação real, poderíamos adicionar animação de confetes
+      // como microinteração ao carregar o card
+      console.log("Confetes animados!");
+    }
+
+    // Inicializar
     render();
+    
+    // Adicionar microinteração após renderização completa
+    setTimeout(createConfetti, 1000);
   </script>
 </body>
 </html>

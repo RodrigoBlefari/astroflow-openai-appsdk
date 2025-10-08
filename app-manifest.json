@@ -1,0 +1,16 @@
+{
+  "name": "AstroFlow - Horóscopo Diário",
+  "description": "Receba seu horóscopo diário personalizado e análises de compatibilidade entre signos diretamente no ChatGPT.",
+  "logo_url": "https://example.com/logo.png",
+  "contact_email": "contato@astroflow.example.com",
+  "legal_info_url": "https://example.com/legal",
+  "privacy_policy_url": "https://example.com/privacy",
+  "services": {
+    "mcp_servers": [
+      {
+        "url": "https://YOUR-SERVER-URL/mcp",
+        "auth_header_name": "Authorization"
+      }
+    ]
+  }
+}
