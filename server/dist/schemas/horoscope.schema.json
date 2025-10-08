@@ -1,0 +1,89 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "sign": {
+      "type": "string",
+      "enum": [
+        "Áries",
+        "Touro",
+        "Gêmeos",
+        "Câncer",
+        "Leão",
+        "Virgem",
+        "Libra",
+        "Escorpião",
+        "Sagitário",
+        "Capricórnio",
+        "Aquário",
+        "Peixes"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "love": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "career": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "health": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "mood": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "love",
+        "career",
+        "health",
+        "mood"
+      ]
+    },
+    "lucky": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "type": "string"
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "color",
+        "numbers"
+      ]
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 3
+    }
+  },
+  "required": [
+    "sign",
+    "date",
+    "sections",
+    "lucky",
+    "actions"
+  ]
+}

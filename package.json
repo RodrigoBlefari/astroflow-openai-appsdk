@@ -1,0 +1,15 @@
+{
+  "name": "astroflow-openai-appsdk",
+  "private": true,
+  "workspaces": [
+    "server"
+  ],
+  "version": "0.1.0",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "cd server && npm i",
+    "dev": "cd server && npm run dev",
+    "build": "cd server && npm run build",
+    "start": "cd server && npm start"
+  }
+}

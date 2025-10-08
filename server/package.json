@@ -1,0 +1,24 @@
+{
+  "name": "astroflow-server",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "tsx watch src/mcp-server.ts",
+    "build": "tsc && npm run copy:schemas",
+    "start": "node dist/mcp-server.js",
+    "copy:schemas": "node -e \"require('fs').mkdirSync('dist/schemas', {recursive:true}); require('fs').readdirSync('src/schemas').forEach(f=>require('fs').copyFileSync('src/schemas/'+f, 'dist/schemas/'+f)); console.log('Schemas copied')\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/express": "^5.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "openai": "^4.58.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3"
+  }
+}
